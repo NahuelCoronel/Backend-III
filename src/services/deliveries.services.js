@@ -3,16 +3,26 @@ import { EErrors } from './errors/enum.js';
 
 class DeliveriesService {
   
-  async getAllDeliveries({ limit = 20, page = 1 } = {}) {
+  async getAllDeliveries({ limit = 10, page = 1, sort, status } = {}) {
     const parsedLimit = Math.max(1, Number(limit) || 10);
     const parsedPage = Math.max(1, Number(page) || 1);
     const skip = (parsedPage - 1) * parsedLimit;
 
-    return await Delivery.find()
+    const filter = {};
+    if (status) filter.status = status;
+
+    let query = Delivery.find(filter)
       .skip(skip)
       .limit(parsedLimit)
       .populate('order');
+
+    if (sort) {
+      query = query.sort({ createdAt: sort === 'asc' ? 1 : -1 });
+    }
+
+    return await query;
   }
+
 
   
 

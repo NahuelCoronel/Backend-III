@@ -4,12 +4,14 @@ import { HTTP_STATUS, DOCUMENT_TYPES } from '../constants/index.js';
 class OrdersController {
   async getAll(req, res, next) {
     try {
-      const orders = await ordersService.getAllOrders();
+      const { limit, page, sort, status } = req.query;
+      const orders = await ordersService.getAllOrders({ limit, page, sort, status });
       return res.status(HTTP_STATUS.OK).json({ status: 'success', data: orders });
     } catch (error) {
       next(error);
     }
   }
+
 
   async getById(req, res, next) {
     try {

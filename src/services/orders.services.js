@@ -2,16 +2,26 @@ import Order from '../models/order.model.js';
 import { EErrors } from './errors/enum.js';
 
 class OrdersService {
-  async getAllOrders({ limit = 20, page = 1 } = {}) {
+  async getAllOrders({ limit = 10, page = 1, sort, status } = {}) {
     const parsedLimit = Math.max(1, Number(limit) || 10);
     const parsedPage = Math.max(1, Number(page) || 1);
     const skip = (parsedPage - 1) * parsedLimit;
 
-    return await Order.find()
+    const filter = {};
+    if (status) filter.status = status;
+
+    let query = Order.find(filter)
       .skip(skip)
       .limit(parsedLimit)
       .populate('user', 'firstName lastName email');
+
+    if (sort) {
+      query = query.sort({ createdAt: sort === 'asc' ? 1 : -1 });
+    }
+
+    return await query;
   }
+
   
 
 

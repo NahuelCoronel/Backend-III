@@ -4,12 +4,14 @@ import { HTTP_STATUS } from '../constants/index.js';
 class DeliveriesController {
   async getAll(req, res, next) {
     try {
-      const deliveries = await deliveriesService.getAllDeliveries();
+      const { limit, page, sort, status } = req.query;
+      const deliveries = await deliveriesService.getAllDeliveries({ limit, page, sort, status });
       return res.status(HTTP_STATUS.OK).json({ status: 'success', data: deliveries });
     } catch (error) {
       next(error);
     }
   }
+
 
   async getById(req, res, next) {
     try {
